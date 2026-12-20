@@ -80,17 +80,82 @@ export function seed() {
       "Joseph Zada, Whitney Peak, McKenna Grace",
       "Young Haymitch Abernathy is drawn into the fiftieth Hunger Games, where twice as many tributes enter the arena.",
     ],
-  ].map(([title, genre, minutes, year, art, cast, story], id) => ({
-    id,
-    title,
-    genre,
-    minutes,
-    year,
-    art,
-    cast,
-    story,
-    language: "English",
-  }));
+    [
+      "Gangs of Wasseypur – Part 1",
+      "Crime",
+      160,
+      2012,
+      "wasseypur",
+      "Manoj Bajpayee, Richa Chadha, Tigmanshu Dhulia",
+      "Sardar Khan sets out to avenge his father, drawing two families into a bitter feud in the coalfields of Dhanbad.",
+      "Hindi",
+    ],
+    [
+      "3 Idiots",
+      "Comedy",
+      171,
+      2009,
+      "idiots",
+      "Aamir Khan, R. Madhavan, Sharman Joshi",
+      "Two friends search for the engineering classmate who taught them to question what success really means.",
+      "Hindi",
+    ],
+    [
+      "Memories of Murder",
+      "Thriller",
+      131,
+      2003,
+      "memories",
+      "Song Kang-ho, Kim Sang-kyung, Kim Roe-ha",
+      "A rural detective and a visiting investigator clash over how to solve a series of murders in South Korea.",
+      "Korean",
+    ],
+    [
+      "Coco",
+      "Animation",
+      105,
+      2017,
+      "coco",
+      "Anthony Gonzalez, Gael García Bernal, Benjamin Bratt",
+      "A young musician journeys through the Land of the Dead to uncover why his family gave up music.",
+      "English",
+    ],
+    [
+      "Gangs of Wasseypur – Part 2",
+      "Crime",
+      160,
+      2012,
+      "wasseypur2",
+      "Nawazuddin Siddiqui, Huma Qureshi, Richa Chadha",
+      "Faizal Khan takes over the family business as the fight for control of Wasseypur enters a new generation.",
+      "Hindi",
+    ],
+    [
+      "Baththa",
+      "Drama",
+      159,
+      2026,
+      "baththa",
+      "Vijay Sethupathi, Sai Prithviraj, Lijomol Jose",
+      "In 1980s Madras, a schoolboy accidentally locks a gangster inside his school and discovers an unlikely friend.",
+      "Tamil",
+    ],
+  ].map(
+    (
+      [title, genre, minutes, year, art, cast, story, language = "English"],
+      id,
+    ) => ({
+      id,
+      title,
+      genre,
+      minutes,
+      year,
+      art,
+      cast,
+      story,
+      language,
+    }),
+  );
   const theatres = ["Nova Cinemas, Greater Noida", "Skyline, Noida"];
   const shows = movies.flatMap((m) =>
     [1, 2, 3].flatMap((n) =>
@@ -106,7 +171,7 @@ export function seed() {
     ),
   );
   return {
-    catalogVersion: 2,
+    catalogVersion: 4,
     movies,
     theatres,
     shows,
@@ -122,7 +187,14 @@ export function refreshCatalog(d) {
   const fresh = seed();
   const booked = new Set(d.bookings.map((b) => b.show));
   let changed = false;
-  if (d.catalogVersion !== 2) {
+  if ([2, 3].includes(d.catalogVersion)) {
+    // Add new releases without overwriting edits or reintroducing deleted films.
+    for (const movie of fresh.movies.slice(d.catalogVersion === 2 ? 8 : 12)) {
+      if (!d.movies.some((m) => m.id === movie.id)) d.movies.push(movie);
+    }
+    d.catalogVersion = 4;
+    changed = true;
+  } else if (d.catalogVersion !== 4) {
     for (const b of d.bookings) {
       const show = d.shows.find((s) => s.id === b.show);
       b.originalTitle =
@@ -136,7 +208,7 @@ export function refreshCatalog(d) {
     d.favorites = [];
     d.reviews = [];
     d.holds = [];
-    d.catalogVersion = 2;
+    d.catalogVersion = 4;
     changed = true;
   }
   for (const m of d.movies) {

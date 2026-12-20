@@ -82,26 +82,58 @@ test("API registration, concurrent holds, payment, cancellation, access control 
   assert(!JSON.stringify(admin).includes('"hash"'));
 });
 
-test("All eight films have posters, banners and bookable screenings", async () => {
-  const {existsSync} = await import("node:fs");
-  const d=seed();
-  assert.equal(d.movies.length,8);
-  const u={email:"guest"};
-  for(const movie of d.movies){
-    for(const suffix of [".jpg","-wide.jpg"])
-      assert(existsSync("client/public/"+movie.art+suffix));
-    const shows=d.shows.filter(s=>s.movie===movie.id);
-    assert.equal(shows.length,12);
-    const show=shows[0].id;
-    act(d,u,{type:"hold",show,seats:["C5","C6"]});
-    act(d,u,{type:"pay",method:"UPI",show,id:d.holds[0].id});
+test("All catalog films have posters, banners and bookable screenings", async () => {
+  const { existsSync } = await import("node:fs");
+  const d = seed();
+  assert.equal(d.movies.length, 14);
+  const u = { email: "guest" };
+  for (const movie of d.movies) {
+    for (const suffix of [".jpg", "-wide.jpg"])
+      assert(existsSync("client/public/" + movie.art + suffix));
+    const shows = d.shows.filter((s) => s.movie === movie.id);
+    assert.equal(shows.length, 12);
+    const show = shows[0].id;
+    act(d, u, { type: "hold", show, seats: ["C5", "C6"] });
+    act(d, u, { type: "pay", method: "UPI", show, id: d.holds[0].id });
   }
-  assert.equal(d.bookings.length,8);
-  const {refreshCatalog}=await import("./client/shared.js");
-  d.movies[0].title="Old title";
+  assert.equal(d.bookings.length, 14);
+  const { refreshCatalog } = await import("./client/shared.js");
+  d.movies[0].title = "Old title";
   delete d.catalogVersion;
   assert(refreshCatalog(d));
-  assert.equal(d.bookings.at(-1).originalTitle,"Old title");
-  assert.equal(d.movies[0].title,"Interstellar");
+  assert.equal(d.bookings.at(-1).originalTitle, "Old title");
+  assert.equal(d.movies[0].title, "Interstellar");
+  assert(!refreshCatalog(d));
+});
+
+test("Catalog upgrade preserves bookings, saved films and custom listings", async () => {
+  const { refreshCatalog } = await import("./client/shared.js");
+  const d = seed();
+  d.catalogVersion = 2;
+  d.movies = d.movies.slice(0, 8);
+  d.movies[0].title = "Edited";
+  d.shows = d.shows.filter((s) => s.movie < 8);
+  const u = { email: "customer" },
+    show = d.shows[0].id;
+  act(d, u, { type: "save", movie: 0 });
+  act(d, u, { type: "hold", show, seats: ["C3"] });
+  act(d, u, { type: "pay", method: "UPI", show, id: d.holds[0].id });
+  assert(refreshCatalog(d));
+  assert.equal(d.movies[0].title, "Edited");
+  assert.equal(d.favorites.length, 1);
+  assert.equal(d.bookings[0].show, show);
+  assert.equal(d.shows.length, seed().shows.length);
+  assert(!refreshCatalog(d));
+});
+test("Interim catalog gets Part 2 and Baththa once", async () => {
+  const { refreshCatalog } = await import("./client/shared.js");
+  const d = seed();
+  d.catalogVersion = 3;
+  d.movies = d.movies.slice(0, 12);
+  d.shows = d.shows.filter((s) => s.movie < 12);
+  assert(refreshCatalog(d));
+  assert.equal(d.movies.length, 14);
+  assert.equal(d.movies.at(-1).title, "Baththa");
+  assert.equal(d.shows.length, 168);
   assert(!refreshCatalog(d));
 });

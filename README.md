@@ -2,7 +2,7 @@
 
 [Open the interactive browser demo](https://imovies-booking-29ae.wintrypath7.chatgpt.site)
 
-IMovies is a student cinema booking prototype using React, Vite, Bootstrap Grid, Express, Mongoose and MongoDB. Eight films play across two sample cinemas. Prices are in INR.
+IMovies is a student cinema booking prototype using React, Vite, Bootstrap Grid, Express, Mongoose and MongoDB. Fourteen films play across two sample cinemas. Prices are in INR.
 
 ## Quick tour
 
@@ -58,5 +58,12 @@ This project uses TMDB data and images and is not endorsed or certified by TMDB.
 - [Dead Poets Society](https://www.themoviedb.org/movie/207)
 - [The Hunger Games: Catching Fire](https://www.themoviedb.org/movie/101299)
 - [The Hunger Games: Sunrise on the Reaping](https://www.themoviedb.org/movie/1300968)
+- [Gangs of Wasseypur – Part 1](https://www.themoviedb.org/movie/117691)
+- [3 Idiots](https://www.themoviedb.org/movie/20453)
+- [Memories of Murder](https://www.themoviedb.org/movie/11423)
+- [Coco](https://www.themoviedb.org/movie/354912)
 
-The first launch after the catalog update resets the previous movie listings, reviews, watchlist entries and temporary holds. Previous ticket receipts retain the original film title. Back up local data before upgrading.
+- [Gangs of Wasseypur – Part 2](https://www.themoviedb.org/movie/126400)
+- [Baththa](https://www.themoviedb.org/movie/1515692)
+
+The upgrade from the eight-film or twelve-film catalog adds new films while preserving existing bookings, favorites, reviews and admin edits.
