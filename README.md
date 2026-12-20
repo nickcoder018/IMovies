@@ -1,6 +1,6 @@
 # IMovies
 
-[Open the interactive browser demo](https://imovies-booking-29ae.wintrypath7.chatgpt.site)
+[Open the interactive browser demo](https://nickcoder018.github.io/IMovies/)
 
 IMovies is a student cinema booking prototype using React, Vite, Bootstrap Grid, Express, Mongoose and MongoDB. Fourteen films play across two sample cinemas. Prices are in INR.
 
