@@ -1,4 +1,4 @@
-import { seed, act, check } from "./shared.js";
+import { seed, act, refreshCatalog } from "./shared.js";
 export const demo = import.meta.env.VITE_DEMO === "yes";
 const key = "imovies-v1";
 export async function request(a) {
@@ -23,6 +23,7 @@ export async function request(a) {
     return result;
   }
   const d = JSON.parse(localStorage.getItem(key)) || seed();
+  if (refreshCatalog(d)) localStorage.setItem(key, JSON.stringify(d));
   const people = [
     { email: "guest", name: "Guest" },
     { email: "manager", name: "Manager", admin: true },

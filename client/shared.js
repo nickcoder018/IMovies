@@ -9,55 +9,87 @@ export function day(n = 0) {
 export function seed() {
   const movies = [
     [
-      "White Horizon",
-      "Adventure",
-      "English",
-      138,
-      "Two climbers race a gathering storm to find the last signal from a missing expedition.",
-    ],
-    [
-      "After Midnight",
-      "Thriller",
-      "Hindi",
-      118,
-      "A single phone call pulls a taxi driver into a chase across the city.",
-    ],
-    [
-      "Lake House",
-      "Drama",
-      "English",
-      105,
-      "Two estranged sisters return to the lake where their childhood ended.",
-    ],
-    [
-      "Safar",
-      "Romance",
-      "Hindi",
-      127,
-      "Two strangers take the long way home and find a reason to stay.",
-    ],
-    [
-      "Orbit 9",
+      "Interstellar",
       "Sci-Fi",
-      "English",
-      146,
-      "An astronaut wakes to a message from a future Earth.",
+      169,
+      2014,
+      "interstellar",
+      "Matthew McConaughey, Anne Hathaway, Jessica Chastain",
+      "A pilot leaves his children behind to search for a future home for humanity beyond a wormhole.",
     ],
     [
-      "The Valley",
-      "Mystery",
-      "Tamil",
-      122,
-      "A reporter retraces a vanished village through a collection of old tapes.",
+      "Avengers: Doomsday",
+      "Action",
+      152,
+      2026,
+      "doomsday",
+      "Robert Downey Jr., Chris Hemsworth, Pedro Pascal",
+      "Heroes from different worlds join forces as Doctor Doom threatens their universes.",
     ],
-  ].map(([title, genre, language, minutes, story], id) => ({
+    [
+      "The Hunger Games",
+      "Adventure",
+      142,
+      2012,
+      "hunger",
+      "Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth",
+      "Katniss volunteers in her sister’s place for a televised fight for survival in Panem.",
+    ],
+    [
+      "Tenet",
+      "Sci-Fi",
+      150,
+      2020,
+      "tenet",
+      "John David Washington, Robert Pattinson, Elizabeth Debicki",
+      "An agent follows a trail of objects moving backwards in time to prevent a global catastrophe.",
+    ],
+    [
+      "The Green Mile",
+      "Drama",
+      189,
+      1999,
+      "mile",
+      "Tom Hanks, Michael Clarke Duncan, David Morse",
+      "A prison guard’s beliefs are shaken by a gentle inmate with an extraordinary gift.",
+    ],
+    [
+      "Dead Poets Society",
+      "Drama",
+      129,
+      1989,
+      "poets",
+      "Robin Williams, Ethan Hawke, Robert Sean Leonard",
+      "An English teacher invites his students to challenge convention and find their voices through poetry.",
+    ],
+    [
+      "The Hunger Games: Catching Fire",
+      "Adventure",
+      146,
+      2013,
+      "fire",
+      "Jennifer Lawrence, Josh Hutcherson, Sam Claflin",
+      "As rebellion spreads through Panem, Katniss and Peeta face an arena filled with past champions.",
+    ],
+    [
+      "The Hunger Games: Sunrise on the Reaping",
+      "Adventure",
+      159,
+      2026,
+      "sunrise",
+      "Joseph Zada, Whitney Peak, McKenna Grace",
+      "Young Haymitch Abernathy is drawn into the fiftieth Hunger Games, where twice as many tributes enter the arena.",
+    ],
+  ].map(([title, genre, minutes, year, art, cast, story], id) => ({
     id,
     title,
     genre,
-    language,
     minutes,
+    year,
+    art,
+    cast,
     story,
-    art: id,
+    language: "English",
   }));
   const theatres = ["Nova Cinemas, Greater Noida", "Skyline, Noida"];
   const shows = movies.flatMap((m) =>
@@ -74,6 +106,7 @@ export function seed() {
     ),
   );
   return {
+    catalogVersion: 2,
     movies,
     theatres,
     shows,
@@ -83,6 +116,36 @@ export function seed() {
     favorites: [],
     users: [],
   };
+}
+// Migrate sample data once. Keep receipts attached to their original screenings.
+export function refreshCatalog(d) {
+  const fresh = seed();
+  const booked = new Set(d.bookings.map((b) => b.show));
+  let changed = false;
+  if (d.catalogVersion !== 2) {
+    for (const b of d.bookings) {
+      const show = d.shows.find((s) => s.id === b.show);
+      b.originalTitle =
+        d.movies.find((m) => m.id === show?.movie)?.title ||
+        "Previous screening";
+    }
+    d.movies = fresh.movies;
+    d.shows = d.shows
+      .filter((s) => booked.has(s.id))
+      .map((s) => ({ ...s, movie: -1 }));
+    d.favorites = [];
+    d.reviews = [];
+    d.holds = [];
+    d.catalogVersion = 2;
+    changed = true;
+  }
+  for (const m of d.movies) {
+    if (!m.art || d.shows.some((s) => s.movie === m.id && s.date >= day()))
+      continue;
+    d.shows.push(...fresh.shows.filter((s) => s.movie === m.id));
+    changed = true;
+  }
+  return changed;
 }
 export function check(ok, msg = "Invalid request") {
   if (!ok) throw Error(msg);
@@ -180,8 +243,7 @@ export function act(d, u, a) {
           story: text("story"),
         };
         if (m) Object.assign(m, item);
-        else
-          d.movies.push({ ...item, id: Date.now(), art: d.movies.length % 6 });
+        else d.movies.push({ ...item, id: Date.now(), art: null });
         break;
       }
       case "remove":

@@ -1,12 +1,13 @@
 import mongoose from "mongoose";
 import fs from "node:fs";
-import { seed } from "../../client/shared.js";
+import { seed, refreshCatalog } from "../../client/shared.js";
 const file = process.env.DATA_FILE || "cinema.db";
 const cloud = !!process.env.MONGO_URI;
 const schema = new mongoose.Schema(
   {
     _id: String,
     rev: Number,
+    catalogVersion: Number,
     users: Array,
     movies: Array,
     theatres: Array,
@@ -30,6 +31,9 @@ export async function init(admin) {
     );
   } else if (!fs.existsSync(file))
     fs.writeFileSync(file, JSON.stringify(initial));
+  const current = await read();
+  if (refreshCatalog(current) && !(await commit(current)))
+    throw Error("Restart to refresh listings");
 }
 export async function read() {
   return cloud

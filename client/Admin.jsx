@@ -134,11 +134,10 @@ export default function Admin({ d, run }) {
         {d.bookings.map((b) => (
           <div className="record" key={b.id}>
             {b.user} ·{" "}
-            {
+            {b.originalTitle ||
               d.movies.find(
                 (m) => m.id === d.shows.find((s) => s.id === b.show).movie,
-              ).title
-            }{" "}
+              ).title}{" "}
             · {b.seats.join(", ")} · ₹{b.total} · {b.method}
             {b.cancelled ? (
               " · Cancelled"

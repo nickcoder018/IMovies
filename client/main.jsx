@@ -12,7 +12,10 @@ const date = (x) =>
     day: "numeric",
     month: "short",
   });
-const art = (m) => "url(./" + m.art + ".jpg)";
+const art = (m, wide = false) =>
+  m.art
+    ? "url(./" + m.art + (wide ? "-wide" : "") + ".jpg)"
+    : "linear-gradient(135deg,#265064,#141934)";
 function App() {
   const [d, set] = state(null),
     [page, P] = state("Movies"),
@@ -23,7 +26,7 @@ function App() {
     [q, Q] = state(""),
     [genre, G] = state("All genres"),
     [lang, A] = state("All languages"),
-    [feature, F] = state(1),
+    [feature, F] = state(0),
     [now, T] = state(Date.now()),
     [register, R] = state(false);
   async function run(a, next) {
@@ -146,10 +149,15 @@ function App() {
       <main className="wrap">
         {err && <aside role="alert">{err}</aside>}
         {page === "Movies" && hero && (
-          <section className="hero" style={{ backgroundImage: art(hero) }}>
+          <section
+            className="hero"
+            style={{ backgroundImage: art(hero, true) }}
+          >
             <div className="copy">
-              <small>✦ &nbsp; IN THE SPOTLIGHT</small>
-              <h1>{hero.title}</h1>
+              <small>✦ &nbsp; IN THE SPOTLIGHT　{hero.year}</small>
+              <h1 className={hero.title.length > 24 ? "long" : ""}>
+                {hero.title}
+              </h1>
               <div>
                 {hero.genre}　·　{hero.language}　·　{hero.minutes} min
               </div>
@@ -162,7 +170,7 @@ function App() {
               </button>
             </div>
             <div className="dots">
-              {movies.slice(0, 6).map((x) => (
+              {movies.map((x) => (
                 <button
                   aria-label={"Feature " + x.title}
                   key={x.id}
@@ -192,10 +200,11 @@ function App() {
                 <article key={x.id}>
                   <button
                     className="poster"
+                    aria-label={"Book " + x.title}
                     style={{ backgroundImage: art(x) }}
                     onClick={() => open(x.id)}
                   >
-                    <span>{x.title}</span>
+                    {!x.art && <span>{x.title}</span>}
                   </button>
                   <button
                     className="heart"
@@ -257,10 +266,21 @@ function App() {
         {page === "Show" && m && (
           <>
             <button onClick={() => go("Movies")}>← All movies</button>
-            <h2>{m.title}</h2>
-            <p>
-              {m.story} · {m.minutes} min · {m.language}
-            </p>
+            <section
+              className="hero detail"
+              style={{ backgroundImage: art(m, true) }}
+            >
+              <div className="copy">
+                <small>
+                  {m.year}　{m.genre}
+                </small>
+                <h2>{m.title}</h2>
+                <p>
+                  {m.story} · {m.minutes} min · {m.language}
+                </p>
+                {m.cast && <div>{m.cast}</div>}
+              </div>
+            </section>
             <div className="row g-4">
               <div className="col-lg-5">
                 <section className="box">
@@ -466,7 +486,10 @@ function App() {
                       ? "CANCELLED · SIMULATED REFUND"
                       : "✓ BOOKING CONFIRMED"}
                   </small>
-                  <h2>{movies.find((v) => v.id === x.movie).title}</h2>
+                  <h2>
+                    {b.originalTitle ||
+                      movies.find((v) => v.id === x.movie).title}
+                  </h2>
                   <p>
                     {x.theatre} · Screen {x.screen} · {date(x.date)} · {x.time}
                   </p>

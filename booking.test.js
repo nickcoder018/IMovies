@@ -81,3 +81,27 @@ test("API registration, concurrent holds, payment, cancellation, access control 
   assert((await send(a, admin.token)).theatres.includes(a.name));
   assert(!JSON.stringify(admin).includes('"hash"'));
 });
+
+test("All eight films have posters, banners and bookable screenings", async () => {
+  const {existsSync} = await import("node:fs");
+  const d=seed();
+  assert.equal(d.movies.length,8);
+  const u={email:"guest"};
+  for(const movie of d.movies){
+    for(const suffix of [".jpg","-wide.jpg"])
+      assert(existsSync("client/public/"+movie.art+suffix));
+    const shows=d.shows.filter(s=>s.movie===movie.id);
+    assert.equal(shows.length,12);
+    const show=shows[0].id;
+    act(d,u,{type:"hold",show,seats:["C5","C6"]});
+    act(d,u,{type:"pay",method:"UPI",show,id:d.holds[0].id});
+  }
+  assert.equal(d.bookings.length,8);
+  const {refreshCatalog}=await import("./client/shared.js");
+  d.movies[0].title="Old title";
+  delete d.catalogVersion;
+  assert(refreshCatalog(d));
+  assert.equal(d.bookings.at(-1).originalTitle,"Old title");
+  assert.equal(d.movies[0].title,"Interstellar");
+  assert(!refreshCatalog(d));
+});

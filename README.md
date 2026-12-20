@@ -2,11 +2,11 @@
 
 [Open the interactive browser demo](https://imovies-booking-29ae.wintrypath7.chatgpt.site)
 
-IMovies is a student cinema booking prototype using React, Vite, Bootstrap Grid, Express, Mongoose and MongoDB. Six fictional films play across two sample cinemas. Prices are in INR.
+IMovies is a student cinema booking prototype using React, Vite, Bootstrap Grid, Express, Mongoose and MongoDB. Eight films play across two sample cinemas. Prices are in INR.
 
 ## Quick tour
 
-1. Choose After Midnight, click Book tickets, then choose a show.
+1. Choose Interstellar, click Book tickets, then choose a show.
 2. Select A1 and A2 for the 11 AM screening. The total is ₹360. Reserve the seats and select a simulated payment method within two minutes.
 3. Open My tickets to print a receipt, save it as a PDF or cancel. Try booking the same seats before and after cancellation.
 4. Save a film to Watchlist or open it to post a rating and review.
@@ -44,8 +44,19 @@ Run npm test for the isolated file-backed integration test and hold expiry test.
 
 ## Scope
 
-Availability refreshes every 2.5 seconds. Payment and refund records are simulations. No bank, SMS or email services are contacted. The app displays confirmations in My tickets. Rescheduling requires cancellation and rebooking. The admin can manage movies, create cinemas and shows, review bookings, suspend customers and moderate reviews. The prototype does not validate overlapping show durations or provide production security and monitoring. Seed show dates are based on first launch. Add more from Admin if needed.
+Availability refreshes every 2.5 seconds. Payment and refund records are simulations. No bank, SMS or email services are contacted. The app displays confirmations in My tickets. Rescheduling requires cancellation and rebooking. The admin can manage movies, create cinemas and shows, review bookings, suspend customers and moderate reviews. The prototype does not validate overlapping show durations or provide production security and monitoring. Sample shows refresh when the schedule runs out on restart.
 
-## Photography
+## Film artwork
 
-Sample artwork comes from Unsplash. The original photo identifiers in film order are 1464822759023-fed622ff2c3b, 1519608487953-e999c86e7455, 1470770841072-f978cf4d019e, 1500530855697-b586d89ba3ee, 1446776811953-b23d57bd21aa and 1470071459604-3b5ec3a7fe05.
+This project uses TMDB data and images and is not endorsed or certified by TMDB. Artwork belongs to the respective rights holders. The screenings and prices are examples for a student project.
+
+- [Interstellar](https://www.themoviedb.org/movie/157336)
+- [Avengers: Doomsday](https://www.themoviedb.org/movie/1003596)
+- [The Hunger Games](https://www.themoviedb.org/movie/70160)
+- [Tenet](https://www.themoviedb.org/movie/577922)
+- [The Green Mile](https://www.themoviedb.org/movie/497)
+- [Dead Poets Society](https://www.themoviedb.org/movie/207)
+- [The Hunger Games: Catching Fire](https://www.themoviedb.org/movie/101299)
+- [The Hunger Games: Sunrise on the Reaping](https://www.themoviedb.org/movie/1300968)
+
+The first launch after the catalog update resets the previous movie listings, reviews, watchlist entries and temporary holds. Previous ticket receipts retain the original film title. Back up local data before upgrading.
